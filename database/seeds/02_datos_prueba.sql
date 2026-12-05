@@ -125,3 +125,151 @@ UPDATE usuarios SET contrasena = '$2b$12$MtAUTliYJQV1pHJvrCCC5OT2f8RyDUJebAH6CVS
 UPDATE usuarios SET contrasena = '$2b$12$wlZ94jtCbNeHjo7FXXzOfuO3utgOhAxLlq2Y9edBE2odAyOpf86za' WHERE correo = 'isabela.santo@colegio.edu.co';
 UPDATE usuarios SET contrasena = '$2b$12$b/iDfp6bvSbgP217IFlpFOUKFSWFHmBGOEdV70MXwJh/u8biSUYu.' WHERE correo = 'juan.valdez@colegio.edu.co';
 UPDATE usuarios SET contrasena = '$2b$12$erwSqKDM8iZjwHOtHuxU3uj9lBrR.OZYPwuc4lGxs5bXs85p5zKoC' WHERE correo = 'kevin.florez@colegio.edu.co';
+
+---USUARIOS NUEVOS (2 docentes y 10 estudiantes)---------------
+
+INSERT INTO usuarios (documento, id_institucion, id_tipo_doc, nombre, apellido, correo, contrasena, curso, id_rol) VALUES
+('52333450', 1, 1, 'Ricardo', 'Mendoza', 'ricardo.mendoza@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', NULL, 2),
+('52333451', 1, 1, 'Patricia', 'Galeano', 'patricia.galeano@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', NULL, 2),
+('1020304060', 1, 2, 'Lucía', 'Castro', 'lucia.castro@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1101', 3),
+('1020304061', 1, 2, 'Mateo', 'Herrera', 'mateo.herrera@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1101', 3),
+('1020304062', 1, 2, 'Valentina', 'Ortiz', 'valentina.ortiz@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1101', 3),
+('1020304063', 1, 2, 'Samuel', 'Moreno', 'samuel.moreno@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1102', 3),
+('1020304064', 1, 2, 'Sofía', 'Ramírez', 'sofia.ramirez@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1102', 3),
+('1020304065', 1, 2, 'Nicolás', 'Torres', 'nicolas.torres@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1102', 3),
+('1020304066', 1, 2, 'Mariana', 'López', 'mariana.lopez@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1001', 3),
+('1020304067', 1, 2, 'Sebastián', 'Díaz', 'sebastian.diaz@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1001', 3),
+('1020304068', 1, 2, 'Isabella', 'Vargas', 'isabella.vargas@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1002', 3),
+('1020304069', 1, 2, 'Tomás', 'Jiménez', 'tomas.jimenez@colegio.edu.co', '$2b$12$oiAS6EZ/aPEUEGxZvJ8MceOLWxBdQaE2tfEMqWVy.I7NCwSM72Pym', '1002', 3);
+
+
+---ELECCIONES NUEVAS (una por cada etapa del ciclo)-------------
+-- 1. Representante de curso 2026 -> finalizada, con ganador claro
+-- 2. Vocero ambiental 2026       -> finalizada, con EMPATE
+-- 3. Personero estudiantil 2027  -> en votación ahora (1 al 12 de diciembre)
+-- 4. Cabildante 2027             -> en moderación (postulación cerró el 4 de dic.)
+-- 5. Monitor de convivencia 2027 -> en postulación (hasta el 11 de dic.)
+
+INSERT INTO elecciones (titulo, descripcion, fecha_inicio_inscripcion, fecha_fin_inscripcion,
+                        fecha_inicio, fecha_fin, fecha_publicacion_resultados,
+                        id_estado_eleccion, id_institucion) VALUES
+('Representante de curso 2026', 'Elección del representante de los estudiantes ante el consejo directivo',
+ '2026-11-03 08:00:00', '2026-11-07 18:00:00', '2026-11-10 08:00:00', '2026-11-10 16:00:00', '2026-11-11 08:00:00', 2, 1),
+('Vocero ambiental 2026', 'Elección del vocero del comité ambiental escolar',
+ '2026-11-12 08:00:00', '2026-11-14 18:00:00', '2026-11-17 08:00:00', '2026-11-17 16:00:00', '2026-11-18 08:00:00', 2, 1),
+('Personero estudiantil 2027', 'Elección del personero estudiantil para el año 2027',
+ '2026-11-20 08:00:00', '2026-11-27 18:00:00', '2026-12-01 08:00:00', '2026-12-12 16:00:00', '2026-12-13 08:00:00', 1, 1),
+('Cabildante 2027', 'Elección del cabildante estudiantil ante la localidad',
+ '2026-11-25 08:00:00', '2026-12-04 18:00:00', '2026-12-14 08:00:00', '2026-12-14 16:00:00', '2026-12-15 08:00:00', 1, 1),
+('Monitor de convivencia 2027', 'Elección del monitor de convivencia escolar',
+ '2026-12-01 08:00:00', '2026-12-11 18:00:00', '2026-12-15 08:00:00', '2026-12-15 16:00:00', '2026-12-16 08:00:00', 1, 1);
+
+-- Cabildante 2027: solo los grados 10 (1001 y 1002) pueden postularse; votan todos
+INSERT INTO elecciones_cursos (id_eleccion, curso, tipo)
+SELECT e.id_eleccion, c.curso, 'postulacion'
+FROM elecciones e
+CROSS JOIN (VALUES ('1001'), ('1002')) AS c(curso)
+WHERE e.titulo = 'Cabildante 2027' AND e.id_institucion = 1;
+
+
+---CANDIDATURAS--------------------------------------------------
+-- Estados: 1 Pendiente, 2 Aprobada, 3 Rechazada, 4 Retirada, 5 Retiro solicitado
+
+INSERT INTO candidatos (id_usuario, id_eleccion, propuesta, id_estado_candidatura, observaciones)
+SELECT u.id_usuario, e.id_eleccion, v.propuesta, v.estado, v.observaciones
+FROM (VALUES
+    -- Representante de curso 2026 (finalizada)
+    ('lucia.castro@colegio.edu.co',    'Representante de curso 2026', 'Reuniones mensuales abiertas con el consejo directivo.', 2, NULL),
+    ('samuel.moreno@colegio.edu.co',   'Representante de curso 2026', 'Buzón digital de quejas y sugerencias.', 2, NULL),
+    ('mariana.lopez@colegio.edu.co',   'Representante de curso 2026', 'Más espacios recreativos en los descansos.', 2, NULL),
+    ('tomas.jimenez@colegio.edu.co',   'Representante de curso 2026', 'Salidas sin permiso los viernes.', 3, 'Propuesta rechazada: va contra el manual de convivencia.'),
+    ('nicolas.torres@colegio.edu.co',  'Representante de curso 2026', 'Torneo de microfútbol entre cursos.', 4, NULL),
+    -- Vocero ambiental 2026 (finalizada con empate)
+    ('mateo.herrera@colegio.edu.co',   'Vocero ambiental 2026', 'Puntos ecológicos en cada piso.', 2, NULL),
+    ('sofia.ramirez@colegio.edu.co',   'Vocero ambiental 2026', 'Huerta escolar manejada por los estudiantes.', 2, NULL),
+    -- Personero estudiantil 2027 (en votación)
+    ('valentina.ortiz@colegio.edu.co', 'Personero estudiantil 2027', 'Defensoría estudiantil con atención semanal.', 2, NULL),
+    ('sebastian.diaz@colegio.edu.co',  'Personero estudiantil 2027', 'Rendición de cuentas cada periodo académico.', 2, NULL),
+    ('isabella.vargas@colegio.edu.co', 'Personero estudiantil 2027', 'Jornadas de integración entre grados.', 2, 'Revisar la ortografía de la propuesta.'),
+    ('samuel.moreno@colegio.edu.co',   'Personero estudiantil 2027', 'Mejoras en la biblioteca.', 5, NULL),
+    -- Cabildante 2027 (en moderación; solo grados 10)
+    ('tomas.jimenez@colegio.edu.co',   'Cabildante 2027', 'Gestionar con la alcaldía local una ciclovía escolar.', 2, NULL),
+    ('mariana.lopez@colegio.edu.co',   'Cabildante 2027', 'Convenios culturales con la casa de la cultura.', 2, 'Aclarar con qué entidades se harían los convenios.'),
+    ('sebastian.diaz@colegio.edu.co',  'Cabildante 2027', NULL, 1, NULL),
+    -- Monitor de convivencia 2027 (en postulación)
+    ('nicolas.torres@colegio.edu.co',  'Monitor de convivencia 2027', 'Mediación entre compañeros con apoyo de orientación.', 2, NULL),
+    ('lucia.castro@colegio.edu.co',    'Monitor de convivencia 2027', NULL, 1, NULL),
+    ('mateo.herrera@colegio.edu.co',   'Monitor de convivencia 2027', NULL, 3, 'Ya es candidato activo en otro proceso del comité.')
+) AS v(correo, titulo, propuesta, estado, observaciones)
+JOIN usuarios u ON u.correo = v.correo
+JOIN elecciones e ON e.titulo = v.titulo AND e.id_institucion = 1;
+
+
+---VOTOS (secretos: sin usuario)----------------------------------
+-- cantidad de votos por candidato; correo NULL = voto en blanco
+
+INSERT INTO votos (id_eleccion, id_candidato)
+SELECT e.id_eleccion, c.id_candidato
+FROM (VALUES
+    -- Representante de curso 2026: 13 votos -> gana Lucía (6)
+    ('Representante de curso 2026', 'lucia.castro@colegio.edu.co',    6),
+    ('Representante de curso 2026', 'samuel.moreno@colegio.edu.co',   4),
+    ('Representante de curso 2026', 'mariana.lopez@colegio.edu.co',   2),
+    ('Representante de curso 2026', NULL,                             1),
+    -- Vocero ambiental 2026: 12 votos -> empate 5 a 5
+    ('Vocero ambiental 2026',       'mateo.herrera@colegio.edu.co',   5),
+    ('Vocero ambiental 2026',       'sofia.ramirez@colegio.edu.co',   5),
+    ('Vocero ambiental 2026',       NULL,                             2),
+    -- Personero estudiantil 2027: 7 votos hasta ahora (la votación sigue abierta)
+    ('Personero estudiantil 2027',  'valentina.ortiz@colegio.edu.co', 3),
+    ('Personero estudiantil 2027',  'sebastian.diaz@colegio.edu.co',  2),
+    ('Personero estudiantil 2027',  'isabella.vargas@colegio.edu.co', 1),
+    ('Personero estudiantil 2027',  NULL,                             1)
+) AS v(titulo, correo, cantidad)
+JOIN elecciones e ON e.titulo = v.titulo AND e.id_institucion = 1
+LEFT JOIN usuarios u ON u.correo = v.correo
+LEFT JOIN candidatos c ON c.id_usuario = u.id_usuario AND c.id_eleccion = e.id_eleccion
+CROSS JOIN generate_series(1, v.cantidad);
+
+
+---REGISTROS DE VOTACION (quién votó; deben sumar lo mismo que los votos)---
+
+-- Representante de curso 2026: 13 de 15 estudiantes (faltan Tomás y Hugo)
+INSERT INTO registros_votacion (id_usuario, id_eleccion, fecha_voto)
+SELECT u.id_usuario, e.id_eleccion, e.fecha_inicio + v.n * INTERVAL '9 minutes'
+FROM elecciones e
+CROSS JOIN LATERAL unnest(ARRAY[
+    'lucia.castro@colegio.edu.co', 'mateo.herrera@colegio.edu.co', 'valentina.ortiz@colegio.edu.co',
+    'samuel.moreno@colegio.edu.co', 'sofia.ramirez@colegio.edu.co', 'nicolas.torres@colegio.edu.co',
+    'mariana.lopez@colegio.edu.co', 'sebastian.diaz@colegio.edu.co', 'isabella.vargas@colegio.edu.co',
+    'daniela.rojas@colegio.edu.co', 'esteban.quito@colegio.edu.co', 'fabian.nino@colegio.edu.co',
+    'gabriela.mistral@colegio.edu.co'
+]) WITH ORDINALITY AS v(correo, n)
+JOIN usuarios u ON u.correo = v.correo
+WHERE e.titulo = 'Representante de curso 2026' AND e.id_institucion = 1;
+
+-- Vocero ambiental 2026: 12 de 15 estudiantes
+INSERT INTO registros_votacion (id_usuario, id_eleccion, fecha_voto)
+SELECT u.id_usuario, e.id_eleccion, e.fecha_inicio + v.n * INTERVAL '9 minutes'
+FROM elecciones e
+CROSS JOIN LATERAL unnest(ARRAY[
+    'lucia.castro@colegio.edu.co', 'mateo.herrera@colegio.edu.co', 'valentina.ortiz@colegio.edu.co',
+    'samuel.moreno@colegio.edu.co', 'sofia.ramirez@colegio.edu.co', 'nicolas.torres@colegio.edu.co',
+    'mariana.lopez@colegio.edu.co', 'sebastian.diaz@colegio.edu.co', 'isabella.vargas@colegio.edu.co',
+    'tomas.jimenez@colegio.edu.co', 'daniela.rojas@colegio.edu.co', 'hugo.sanchez@colegio.edu.co'
+]) WITH ORDINALITY AS v(correo, n)
+JOIN usuarios u ON u.correo = v.correo
+WHERE e.titulo = 'Vocero ambiental 2026' AND e.id_institucion = 1;
+
+-- Personero estudiantil 2027: 7 ya votaron. Sebastián, Isabella, Tomás y los
+-- estudiantes antiguos quedan libres para probar el voto.
+INSERT INTO registros_votacion (id_usuario, id_eleccion, fecha_voto)
+SELECT u.id_usuario, e.id_eleccion, e.fecha_inicio + v.n * INTERVAL '9 minutes'
+FROM elecciones e
+CROSS JOIN LATERAL unnest(ARRAY[
+    'lucia.castro@colegio.edu.co', 'mateo.herrera@colegio.edu.co', 'valentina.ortiz@colegio.edu.co',
+    'samuel.moreno@colegio.edu.co', 'sofia.ramirez@colegio.edu.co', 'nicolas.torres@colegio.edu.co',
+    'mariana.lopez@colegio.edu.co'
+]) WITH ORDINALITY AS v(correo, n)
+JOIN usuarios u ON u.correo = v.correo
+WHERE e.titulo = 'Personero estudiantil 2027' AND e.id_institucion = 1;
