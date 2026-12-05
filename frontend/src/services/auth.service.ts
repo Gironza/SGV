@@ -53,4 +53,30 @@ async function registro(payload: RegistroPayload): Promise<MensajeResponse> {
   return data;
 }
 
-export default { login, registro };
+// POST /auth/recuperar: envía al correo un enlace con el token.
+// Por seguridad el backend responde igual exista o no el correo.
+async function recuperar(correo: string): Promise<MensajeResponse> {
+  const { data } = await api.post<MensajeResponse>("/auth/recuperar", { correo });
+  return data;
+}
+
+// POST /auth/restablecer: el token viene en el enlace del correo.
+async function restablecer(token: string, contrasena_nueva: string): Promise<MensajeResponse> {
+  const { data } = await api.post<MensajeResponse>("/auth/restablecer", { token, contrasena_nueva });
+  return data;
+}
+
+// POST /auth/soporte: mensaje de contacto (no requiere sesión).
+export interface SoportePayload {
+  nombre: string; // 1-100
+  correo: string;
+  asunto: string; // 3-150
+  mensaje: string; // 10-2000
+}
+
+async function soporte(payload: SoportePayload): Promise<MensajeResponse> {
+  const { data } = await api.post<MensajeResponse>("/auth/soporte", payload);
+  return data;
+}
+
+export default { login, registro, recuperar, restablecer, soporte };

@@ -1,16 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router";
-import "bootstrap/dist/css/bootstrap.min.css";
+
 import "../styles/styles.css";
 import authService from "../services/auth.service";
+import { TIPOS_DOCUMENTO } from "../types/usuario";
+import { mensajeError } from "../utils/errores";
 import Logo from "../components/ui/Logo";
 
-const TIPOS_DOCUMENTO = [
-  { id: 1, nombre: "CC" },
-  { id: 2, nombre: "TI" },
-  { id: 3, nombre: "CE" },
-  { id: 4, nombre: "PPT" },
-];
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Registro() {
   const navigate = useNavigate();
@@ -22,49 +19,56 @@ function Registro() {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [confirmarPassword, setConfirmarPassword] = useState("");
+  const [verPassword, setVerPassword] = useState(false);
   const [codigoInstitucion, setCodigoInstitucion] = useState("");
 
   const [error, setError] = useState("");
   const [mensajeExito, setMensajeExito] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  // Redirige al login tras el éxito; se cancela si el usuario se va antes.
+  const temporizador = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(temporizador.current), []);
+
+  function validar(): string {
+    if (!idTipoDoc) return "Selecciona el tipo de documento";
+    if (!CORREO.test(correo.trim())) return "Escribe un correo válido";
+    if (password.length < 8) return "La contraseña debe tener al menos 8 caracteres";
+    if (password.length > 72) return "La contraseña no puede superar 72 caracteres";
+    if (password !== confirmarPassword) return "Las contraseñas no coinciden";
+    return "";
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setMensajeExito("");
 
-    if (password !== confirmarPassword) {
-      setError("Las contraseñas no coinciden");
-      return;
-    }
-    if (password.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres");
-      return;
-    }
-    if (!idTipoDoc) {
-      setError("Selecciona el tipo de documento");
+    const msg = validar();
+    if (msg) {
+      setError(msg);
       return;
     }
 
     setCargando(true);
     try {
       const resultado = await authService.registro({
-        nombres,
-        apellidos,
-        documento,
+        nombres: nombres.trim(),
+        apellidos: apellidos.trim(),
+        documento: documento.trim(),
         id_tipo_doc: Number(idTipoDoc),
-        correo,
+        correo: correo.trim(),
         password,
-        codigo_institucion: codigoInstitucion,
+        codigo_institucion: codigoInstitucion.trim(),
       });
 
-      setMensajeExito(resultado.message);
-      setTimeout(() => navigate("/login"), 1500);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Error al registrar usuario");
-    } finally {
+      setMensajeExito(resultado.message || "Registro exitoso. Ahora inicia sesión.");
+      temporizador.current = window.setTimeout(() => navigate("/login", { replace: true }), 1800);
+    } catch (err) {
+      setError(await mensajeError(err, "Error al registrar usuario"));
       setCargando(false);
     }
+    // En éxito se deja `cargando` activo para evitar un segundo envío.
   }
 
   return (
@@ -76,14 +80,10 @@ function Registro() {
             <Logo size="lg" light />
           </div>
           <h1>Únete a SGV</h1>
-          <p>
-            Crea tu cuenta como Administrador o Docente de tu institución.
-          </p>
-          <img
-            src="https://cdn-icons-png.flaticon.com/512/4207/4207247.png"
-            alt="Registro"
-          />
+          <p>Crea tu cuenta como Administrador o Docente de tu institución.</p>
+          <img src="https://cdn-icons-png.flaticon.com/512/4207/4207247.png" alt="Registro" />
         </div>
+
         {/* DERECHA */}
         <div className="register-right">
           <h2>Crear Cuenta</h2>
@@ -94,142 +94,95 @@ function Registro() {
             </div>
           )}
           {mensajeExito && (
-            <div className="alert alert-success" role="alert">
+            <div className="alert alert-success" role="status">
               {mensajeExito}
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             {/* NOMBRES Y APELLIDOS */}
             <div className="row">
               <div className="col-md-6 mb-3">
-                <label className="form-label">Nombres</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Ingrese nombres"
-                  value={nombres}
-                  onChange={(e) => setNombres(e.target.value)}
-                  required
-                />
+                <label className="form-label" htmlFor="reg-nombres">Nombres</label>
+                <input id="reg-nombres" type="text" className="form-control" placeholder="Ingrese nombres"
+                  maxLength={100} autoFocus value={nombres} onChange={(e) => setNombres(e.target.value)} required />
               </div>
               <div className="col-md-6 mb-3">
-                <label className="form-label">Apellidos</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Ingrese apellidos"
-                  value={apellidos}
-                  onChange={(e) => setApellidos(e.target.value)}
-                  required
-                />
+                <label className="form-label" htmlFor="reg-apellidos">Apellidos</label>
+                <input id="reg-apellidos" type="text" className="form-control" placeholder="Ingrese apellidos"
+                  maxLength={100} value={apellidos} onChange={(e) => setApellidos(e.target.value)} required />
               </div>
             </div>
 
             {/* TIPO DE DOCUMENTO Y DOCUMENTO */}
             <div className="row">
               <div className="col-md-4 mb-3">
-                <label className="form-label">Tipo doc.</label>
-                <select
-                  className="form-select"
-                  value={idTipoDoc}
-                  onChange={(e) => setIdTipoDoc(e.target.value)}
-                  required
-                >
+                <label className="form-label" htmlFor="reg-tipo">Tipo doc.</label>
+                <select id="reg-tipo" className="form-select" value={idTipoDoc}
+                  onChange={(e) => setIdTipoDoc(e.target.value)} required>
                   <option value="">--</option>
                   {TIPOS_DOCUMENTO.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nombre}
-                    </option>
+                    <option key={t.id} value={t.id} title={t.nombre}>{t.sigla}</option>
                   ))}
                 </select>
               </div>
               <div className="col-md-8 mb-3">
-                <label className="form-label">Número de documento</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Ingrese documento"
-                  value={documento}
-                  onChange={(e) => setDocumento(e.target.value)}
-                  required
-                />
+                <label className="form-label" htmlFor="reg-documento">Número de documento</label>
+                <input id="reg-documento" type="text" className="form-control" placeholder="Ingrese documento"
+                  maxLength={20} value={documento} onChange={(e) => setDocumento(e.target.value)} required />
               </div>
             </div>
 
             {/* CORREO */}
             <div className="mb-3">
-              <label className="form-label">Correo electrónico</label>
-              <input
-                type="email"
-                className="form-control"
-                placeholder="Ingrese correo"
-                value={correo}
-                onChange={(e) => setCorreo(e.target.value)}
-                required
-              />
+              <label className="form-label" htmlFor="reg-correo">Correo electrónico</label>
+              <input id="reg-correo" type="email" className="form-control" placeholder="Ingrese correo"
+                autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} required />
             </div>
 
             {/* CONTRASEÑAS */}
             <div className="row">
               <div className="col-md-6 mb-3">
-                <label className="form-label">Contraseña</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Mínimo 8 caracteres"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <label className="form-label" htmlFor="reg-password">Contraseña</label>
+                <input id="reg-password" type={verPassword ? "text" : "password"} className="form-control"
+                  placeholder="Mínimo 8 caracteres" autoComplete="new-password" maxLength={72}
+                  value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
               <div className="col-md-6 mb-3">
-                <label className="form-label">Confirmar contraseña</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Confirmar contraseña"
-                  value={confirmarPassword}
-                  onChange={(e) => setConfirmarPassword(e.target.value)}
-                  required
-                />
+                <label className="form-label" htmlFor="reg-confirmar">Confirmar contraseña</label>
+                <div className="input-group">
+                  <input id="reg-confirmar" type={verPassword ? "text" : "password"} className="form-control"
+                    placeholder="Confirmar contraseña" autoComplete="new-password" maxLength={72}
+                    value={confirmarPassword} onChange={(e) => setConfirmarPassword(e.target.value)} required />
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setVerPassword((v) => !v)}
+                    aria-label={verPassword ? "Ocultar contraseñas" : "Mostrar contraseñas"}>
+                    <i className={`fa-solid ${verPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* CÓDIGO DE INSTITUCIÓN */}
             <div className="mb-3">
-              <label className="form-label">Código de institución</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Ingrese el código de su institución"
-                value={codigoInstitucion}
-                onChange={(e) => setCodigoInstitucion(e.target.value)}
-                required
-              />
-              <small className="text-muted">
-                Este código determina si tu cuenta será de Administrador o
-                Docente.
-              </small>
+              <label className="form-label" htmlFor="reg-codigo">Código de institución</label>
+              <input id="reg-codigo" type="text" className="form-control"
+                placeholder="Ingrese el código de su institución" value={codigoInstitucion}
+                onChange={(e) => setCodigoInstitucion(e.target.value)} required />
             </div>
 
             {/* REGISTRARSE */}
-            <button
-              type="submit"
-              className="register-btn-full d-block text-center w-100 border-0"
-              disabled={cargando}
-            >
+            <button type="submit" className="register-btn-full d-block text-center w-100 border-0" disabled={cargando}>
               {cargando ? "Registrando..." : "Registrarse"}
             </button>
           </form>
+
           {/* LOGIN */}
           <p className="login-text">
             ¿Ya tienes cuenta?
             <Link to="/login" className="ms-1">
               Inicia sesión
             </Link>
-          </p>
-        </div>
+          </p></div>
       </div>
     </section>
   );

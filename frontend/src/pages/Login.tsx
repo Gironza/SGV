@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "@fortawesome/fontawesome-free/css/all.min.css";
+
 import "../styles/styles.css";
 import { useAuth } from "../context/AuthContext";
+import { ROL_HOME } from "../config/navigation";
+import { idRolToRol } from "../types";
+import { mensajeError } from "../utils/errores";
 import Logo from "../components/ui/Logo";
 
 function Login() {
@@ -12,30 +14,21 @@ function Login() {
 
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
+  const [verPassword, setVerPassword] = useState(false);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setCargando(true);
 
     try {
-      const usuario = await login(correo, password);
-
-      // Redirección según rol: 1=Administrador, 2=Docente, 3=Estudiante
-      if (usuario.id_rol === 1) {
-        navigate("/admin");
-      } else if (usuario.id_rol === 2) {
-        navigate("/docente");
-      } else if (usuario.id_rol === 3) {
-        navigate("/estudiante");
-      } else {
-        setError("Rol de usuario no reconocido");
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Error al iniciar sesión");
-    } finally {
+      const usuario = await login(correo.trim(), password);
+      // Cada rol entra a su propio panel (1 admin, 2 docente, 3 estudiante).
+      navigate(ROL_HOME[idRolToRol(usuario.id_rol)], { replace: true });
+    } catch (err) {
+      setError(await mensajeError(err, "Error al iniciar sesión"));
       setCargando(false);
     }
   }
@@ -47,11 +40,9 @@ function Login() {
         <div className="login-left">
           <Logo size="lg" light />
           <p>Bienvenido nuevamente al sistema de votaciones estudiantiles.</p>
-          <img
-            src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-            alt="Login"
-          />
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Login" />
         </div>
+
         {/* DERECHA */}
         <div className="login-right">
           <h2>Iniciar Sesión</h2>
@@ -65,47 +56,63 @@ function Login() {
           <form onSubmit={handleSubmit}>
             {/* CORREO */}
             <div className="mb-3">
-              <label className="form-label">Correo electrónico</label>
+              <label className="form-label" htmlFor="login-correo">Correo electrónico</label>
               <div className="input-group">
                 <span className="input-group-text">
                   <i className="fa-solid fa-envelope"></i>
                 </span>
                 <input
+                  id="login-correo"
                   type="email"
                   className="form-control"
                   placeholder="Ingrese su correo"
+                  autoComplete="username"
+                  autoFocus
                   value={correo}
                   onChange={(e) => setCorreo(e.target.value)}
                   required
                 />
               </div>
             </div>
+
             {/* CONTRASEÑA */}
             <div className="mb-3">
-              <label className="form-label">Contraseña</label>
+              <label className="form-label" htmlFor="login-password">Contraseña</label>
               <div className="input-group">
                 <span className="input-group-text">
                   <i className="fa-solid fa-lock"></i>
                 </span>
                 <input
-                  type="password"
+                  id="login-password"
+                  type={verPassword ? "text" : "password"}
                   className="form-control"
                   placeholder="Ingrese su contraseña"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => setVerPassword((v) => !v)}
+                  aria-label={verPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+                  <i className={`fa-solid ${verPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+                </button>
               </div>
             </div>
+
+            <div className="text-end mb-3">
+              <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+            </div>
+
             {/* INGRESAR */}
-            <button
-              type="submit"
-              className="login-btn d-block text-center w-100 border-0"
-              disabled={cargando}
-            >
+            <button type="submit" className="login-btn d-block text-center w-100 border-0" disabled={cargando}>
               {cargando ? "Ingresando..." : "Ingresar"}
             </button>
           </form>
+
           {/* REGISTRO */}
           <p className="register-text">
             ¿No tienes cuenta?
