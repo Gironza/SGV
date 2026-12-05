@@ -38,7 +38,9 @@ function RecuperarContrasena() {
     <section className="login-container">
       <div className="login-card">
         <div className="login-left">
-          <Logo size="lg" light />
+            <Link to="/">
+                <Logo size="lg" light />
+            </Link>
           <p>Te enviaremos un enlace a tu correo para que puedas crear una nueva contraseña.</p>
         </div>
 

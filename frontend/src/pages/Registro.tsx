@@ -77,7 +77,9 @@ function Registro() {
         {/* IZQUIERDA */}
         <div className="register-left">
           <div className="mb-3">
-            <Logo size="lg" light />
+            <Link to="/">
+              <Logo size="lg" light />
+            </Link>
           </div>
           <h1>Únete a SGV</h1>
           <p>Crea tu cuenta como Administrador o Docente de tu institución.</p>

@@ -38,7 +38,9 @@ function Login() {
       <div className="login-card">
         {/* IZQUIERDA */}
         <div className="login-left">
-          <Logo size="lg" light />
+          <Link to="/">
+              <Logo size="lg" light />
+          </Link>
           <p>Bienvenido nuevamente al sistema de votaciones estudiantiles.</p>
           <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Login" />
         </div>
@@ -113,6 +115,14 @@ function Login() {
             </button>
           </form>
 
+           {/* SOPORTE */}
+          <p className="register-text">
+            ¿Necesitas ayuda?
+            <Link to="/soporte" className="ms-1">
+              Contacta a soporte
+            </Link>
+          </p>
+ 
           {/* REGISTRO */}
           <p className="register-text">
             ¿No tienes cuenta?

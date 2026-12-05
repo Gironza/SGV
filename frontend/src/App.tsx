@@ -10,6 +10,7 @@ import AppLayout from "./components/layout/AppLayout";
 import Inicio from "./pages/inicio";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
+import Soporte from "./pages/Soporte";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
 import RestablecerContrasena from "./pages/RestablecerContrasena";
 import NoEncontrada from "./pages/NoEncontrada";
@@ -54,6 +55,7 @@ function App() {
             <Route path="/" element={<Inicio />} />
             <Route path="/login" element={<RutaPublica><Login /></RutaPublica>} />
             <Route path="/registro" element={<RutaPublica><Registro /></RutaPublica>} />
+            <Route path="/soporte" element={<Soporte />} />
             <Route path="/recuperar" element={<RutaPublica><RecuperarContrasena /></RutaPublica>} />
             {/* El backend arma el enlace del correo como /restablecer-contrasena?token=... */}
             <Route path="/restablecer-contrasena" element={<RutaPublica><RestablecerContrasena /></RutaPublica>} />
