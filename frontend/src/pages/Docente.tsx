@@ -1,107 +1,74 @@
-import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext";
+import { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../styles/styles.css";
+import "../styles/app-shell.css";
 
+import { useAuth } from "../context/AuthContext";
+import eleccionService, { type EleccionOut } from "../services/eleccion.service";
+
+import DashboardLayout from "../components/layout/DashboardLayout";
+import StatCard from "../components/ui/StatCard";
+import Panel from "../components/ui/Panel";
+import DataTable, { type Column } from "../components/ui/DataTable";
+import Badge from "../components/ui/Badge";
+import { estadoEleccionTone } from "../utils/estado";
+
+// GET /elecciones no exige rol específico (solo estar autenticado), así
+// que el Docente ya puede ver las elecciones de su institución hoy mismo.
+// Lo que SÍ falta en el backend es la parte de F26 (gestionar candidaturas
+// como docente) y la creación de votaciones desde este rol — por ahora
+// crear_eleccion en el backend exige requerir_rol(1), solo Administrador.
 function Docente() {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
-  function handleLogout() {
-    logout();
-    navigate("/");
-  }
+  const { usuario } = useAuth();
+  const [elecciones, setElecciones] = useState<EleccionOut[]>([]);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    eleccionService
+      .listar()
+      .then(setElecciones)
+      .finally(() => setCargando(false));
+  }, []);
+
+  const activas = elecciones.filter((e) => e.nombre_estado === "Activa").length;
+
+  const columns: Column<EleccionOut>[] = [
+    { header: "Votación", render: (e) => e.titulo },
+    { header: "Estado", render: (e) => <Badge tone={estadoEleccionTone(e.nombre_estado)}>{e.nombre_estado}</Badge> },
+    { header: "Cierra", render: (e) => new Date(e.fecha_fin).toLocaleString() },
+  ];
+
   return (
-    <div className="container mt-4">
-      {/* CERRAR SESIÓN */}
-      <div className="mb-4">
-        <button onClick={handleLogout} className="logout-btn border-0 bg-transparent">
-          <i className="fa-solid fa-right-from-bracket"></i> Cerrar sesión
-        </button>
+    <DashboardLayout
+      rol="docente"
+      titulo={`¡Bienvenido, ${usuario?.nombre ?? "Docente"}!`}
+      subtitulo="Consulta las votaciones activas en tu institución."
+      usuario={{ nombre: `${usuario?.nombre ?? ""} ${usuario?.apellido ?? ""}`.trim(), correo: usuario?.correo ?? "" }}
+    >
+      <div className="stat-grid">
+        <StatCard icon="fa-solid fa-box-ballot" label="Votaciones activas" value={activas} />
+        <StatCard icon="fa-solid fa-list" label="Total de votaciones" value={elecciones.length} />
       </div>
-      <h1 className="mb-4">
-        Panel Docente
-      </h1>
-      {/* TARJETAS */}
-      <div className="row">
-        <div className="col-md-4 mb-4">
-          <div className="card p-3">
-            <h3>3</h3>
-            <p>
-              Votaciones creadas
-            </p>
-          </div>
-        </div>
-        <div className="col-md-4 mb-4">
-          <div className="card p-3">
-            <h3>250</h3>
-            <p>
-              Estudiantes registrados
-            </p>
-          </div>
-        </div>
-        <div className="col-md-4 mb-4">
-          <div className="card p-3">
-            <h3>90%</h3>
-            <p>
-              Participación estudiantil
-            </p>
-          </div>
-        </div>
-      </div>
-      {/* CARGA MASIVA */}
-      <div className="card p-4 mt-2">
-        <h3 className="mb-2">
-          Cargar estudiantes
-        </h3>
-        <p>
-          Puedes cargar varios estudiantes al mismo
-          tiempo utilizando un archivo.
+
+      <Panel title="Votaciones de la institución">
+        {cargando ? (
+          <p style={{ color: "var(--sgv-muted)" }}>Cargando...</p>
+        ) : (
+          <DataTable columns={columns} rows={elecciones} rowKey={(e) => String(e.id_eleccion)} emptyMessage="Aún no hay votaciones creadas." />
+        )}
+      </Panel>
+
+      <Panel title="Gestión de candidaturas">
+        <p style={{ color: "var(--sgv-muted)" }}>
+          Esta sección corresponde a F26 (aprobar/rechazar candidaturas). El backend
+          todavía no tiene un endpoint para eso — hoy los estudiantes se inscriben
+          directamente como candidatos sin pasar por aprobación docente. Cuando se
+          agregue esa ruta en el backend, este panel es el único lugar que hay que
+          conectar.
         </p>
-        <div className="mb-3">
-          <label className="form-label">
-            Seleccionar archivo
-          </label>
-          <input
-            type="file"
-            className="form-control"
-            accept=".csv,.xlsx,.xls"
-          />
-        </div>
-        <button className="btn btn-primary">
-          Cargar estudiantes
-        </button>
-      </div>
-      {/* TABLA */}
-      <div className="card p-4 mt-4">
-        <h3 className="mb-3">
-          Votaciones creadas
-        </h3>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Votación</th>
-              <th>Curso</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>01</td>
-              <td>Personero 2026</td>
-              <td>11A</td>
-              <td>Activa</td>
-            </tr>
-            <tr>
-              <td>02</td>
-              <td>Contralor 2026</td>
-              <td>10B</td>
-              <td>Finalizada</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      </Panel>
+    </DashboardLayout>
   );
 }
 

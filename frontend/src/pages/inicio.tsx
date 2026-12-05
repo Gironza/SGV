@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../styles/styles.css";
+import Logo from "../components/ui/Logo";
 
 function Inicio() {
   const { isAuthenticated, usuario } = useAuth();
@@ -13,7 +14,7 @@ function Inicio() {
       <nav className="navbar navbar-expand-lg">
         <div className="container-fluid">
           <Link className="navbar-brand" to="/">
-            <i className="fa-solid fa-box-ballot"></i> SGV
+            <Logo size="md" />
           </Link>
           <button
             className="navbar-toggler"
@@ -271,7 +272,9 @@ function Inicio() {
         className="footer"
         id="contacto"
       >
-        <h3>EduVota</h3>
+        <div className="d-flex justify-content-center mb-2">
+          <Logo size="lg" light />
+        </div>
         <p>
           Sistema de Gestión de Votaciones
         </p>

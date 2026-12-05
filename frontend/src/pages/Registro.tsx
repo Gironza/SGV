@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/styles.css";
 import authService from "../services/auth.service";
+import Logo from "../components/ui/Logo";
 
 const TIPOS_DOCUMENTO = [
   { id: 1, nombre: "CC" },
@@ -71,6 +72,9 @@ function Registro() {
       <div className="register-card">
         {/* IZQUIERDA */}
         <div className="register-left">
+          <div className="mb-3">
+            <Logo size="lg" light />
+          </div>
           <h1>Únete a SGV</h1>
           <p>
             Crea tu cuenta como Administrador o Docente de tu institución.

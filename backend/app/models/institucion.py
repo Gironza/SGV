@@ -1,6 +1,13 @@
 from app.config.database import Database
 
 
+# Nombre de columna por tipo de código. El nombre sale de aquí, nunca del usuario.
+COLUMNAS_CODIGO = {
+    'admin': 'codigo_admin',
+    'docente': 'codigo_docente'
+}
+
+
 class Institucion:
 
 #constructora
@@ -48,3 +55,34 @@ class Institucion:
             'id_institucion': data['id_institucion'],
             'id_rol': id_rol
         }
+
+
+#Devuelve los dos códigos vigentes de la institución (None si están desactivados)
+    @staticmethod
+    def obtener_codigos(id_institucion):
+        db = Database()
+        query = """
+        SELECT codigo_admin, codigo_docente,
+               fecha_actualizacion_cod AS fecha_actualizacion
+        FROM instituciones
+        WHERE id_institucion = %s
+        """
+        resultado = db.ejecutar_query(query, (id_institucion,))
+        return resultado[0] if resultado else None
+
+
+#Cambia un código. tipo = 'admin' o 'docente'. codigo = None lo desactiva.
+    @staticmethod
+    def actualizar_codigo(id_institucion, tipo, codigo):
+        columna = COLUMNAS_CODIGO.get(tipo)
+        if columna is None:
+            return False
+
+        db = Database()
+        query = f"""
+        UPDATE instituciones
+        SET {columna} = %s, fecha_actualizacion_cod = CURRENT_TIMESTAMP
+        WHERE id_institucion = %s
+        """
+        resultado = db.ejecutar_query(query, (codigo, id_institucion))
+        return resultado is not None and resultado > 0

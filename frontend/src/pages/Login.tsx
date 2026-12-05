@@ -4,6 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../styles/styles.css";
 import { useAuth } from "../context/AuthContext";
+import Logo from "../components/ui/Logo";
 
 function Login() {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ function Login() {
       <div className="login-card">
         {/* IZQUIERDA */}
         <div className="login-left">
-          <h1>SGV</h1>
+          <Logo size="lg" light />
           <p>Bienvenido nuevamente al sistema de votaciones estudiantiles.</p>
           <img
             src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
