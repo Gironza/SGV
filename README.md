@@ -1,6 +1,6 @@
 # SGV — Sistema de Gestión de Votaciones
 
-Sistema de gestión electoral para instituciones educativas. Proyecto académico desarrollado por Laura Melo, Santiago Peña, Sandy Suaza y Suset Redondo, basado en el SRS v2.0 (82 requisitos funcionales).
+Sistema de gestión electoral para instituciones educativas. Proyecto académico desarrollado por Santiago Peña y Sandy Suaza, basado en el SRS v2.0 (82 requisitos funcionales).
 
 ## Arquitectura
 
