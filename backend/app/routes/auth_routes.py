@@ -1,5 +1,5 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from app.middleware.auth_middleware import obtener_usuario_actual
+from app.middleware.auth_middleware import obtener_usuario_actual, obtener_usuario_opcional
 from app.schemas.auth_schema import (
     UsuarioLogin, UsuarioRegistro, TokenResponse, MensajeResponse,
     PerfilResponse, PerfilUpdate, CambioContrasena, SolicitudRecuperacion, RestablecerContrasena, SoporteMensaje
@@ -95,11 +95,15 @@ def cambiar_contrasena(datos: CambioContrasena, usuario: dict = Depends(obtener_
 
 
 
-# RF-008: el JWT es sin estado, así que el cierre real de sesión es que el frontend
-# borre el token. No exige token a propósito: se puede cerrar sesión aunque el token
-# ya haya expirado, sin provocar un 401.
+# RF-008 + sesión única: no exige token, así se puede cerrar sesión aunque el token
+# haya expirado o la cuenta ya se haya abierto en otro dispositivo, sin provocar un 401.
+# Si el token es de la sesión vigente, además se invalida en el servidor.
 @router.post("/logout", response_model=MensajeResponse)
-def logout():
+def logout(usuario: dict | None = Depends(obtener_usuario_opcional)):
+    if usuario is not None:
+        resultado = auth_controller.cerrar_sesion(usuario["id_usuario"])
+        if not resultado['success']:
+            raise HTTPException(status_code=500, detail=resultado['message'])
     return {'success': True, 'message': 'Sesión cerrada correctamente'}
 
 

@@ -63,11 +63,17 @@ class AuthController:
                     'message': 'Tu cuenta está desactivada. Contacta al administrador de tu institución'
                 }
 
+            # Sesión única: cada login genera una sesión nueva y la anterior
+            # (si había, en otro dispositivo) deja de servir
+            sesion_id = Usuario.iniciar_sesion(usuario.id_usuario)
+            if sesion_id is None:
+                return {'success': False, 'message': 'Error en el sistema, intenta más tarde'}
+
             token = crear_token({
                 "sub": str(usuario.id_usuario),
-                "rol": usuario.id_rol
+                "rol": usuario.id_rol,
+                "sid": sesion_id
             })
-
             return {
                 'success': True,
                 'access_token': token,
@@ -132,6 +138,18 @@ class AuthController:
             logger.error(f"Error en registro: {str(e)}")
             return {'success': False, 'message': 'Error en el sistema, intenta más tarde'}
 
+#LOGOUT
+    def cerrar_sesion(self, id_usuario):
+        """Logout real: invalida en el servidor el token de la sesión actual."""
+        try:
+            Usuario.cerrar_sesion(id_usuario)
+            return {'success': True, 'message': 'Sesión cerrada correctamente'}
+        except BaseDatosNoDisponible:
+            raise
+        except Exception as e:
+            logger.error(f"Error al cerrar sesión: {str(e)}")
+            return self._error_sistema()
+
 
 # PERFIL  ----------------------
     def _error_sistema(self):
@@ -186,7 +204,12 @@ class AuthController:
             if not Usuario.actualizar_contrasena(id_usuario, hashear_password(contrasena_nueva)):
                 return self._no_encontrado()
 
-            return {'success': True, 'message': 'Contraseña actualizada correctamente'}
+                        # Con la contraseña nueva se cierran todas las sesiones, incluida esta:
+            # si alguien más tenía la cuenta abierta, queda afuera
+            Usuario.cerrar_sesion(id_usuario)
+
+            return {'success': True,
+                    'message': 'Contraseña actualizada. Inicia sesión de nuevo con tu nueva contraseña'}
         except BaseDatosNoDisponible:
             raise
         except Exception as e:
@@ -266,6 +289,8 @@ class AuthController:
             # Si el usuario estaba bloqueado por intentos fallidos, que pueda entrar ya
             limpiar_intentos(usuario['correo'])
 
+            # Si alguien tenía la cuenta abierta (por ejemplo, la robó), queda afuera
+            Usuario.cerrar_sesion(usuario['id_usuario'])
             return {'success': True, 'message': 'Contraseña restablecida correctamente'}
         except BaseDatosNoDisponible:
             raise

@@ -12,10 +12,9 @@ RESULTADO_ULTIMO_ADMIN = 'ultimo_admin'
 RESULTADO_CON_HISTORIAL = 'con_historial'
 RESULTADO_DUPLICADO = 'duplicado'
 
-from app.config.database import Database
- 
+
 class Usuario:
- 
+
     def __init__(self, id_usuario=None, id_institucion=None, documento=None,
                  id_tipo_doc=None, nombre=None, apellido=None, correo=None,
                  contrasena=None, curso=None, id_rol=None, activo=True):
@@ -31,7 +30,7 @@ class Usuario:
         self.id_rol = id_rol
         self.activo = activo
         self.rol_nombre = None
- 
+
     def guardar(self):
         # 'activo' no se envía: la columna tiene DEFAULT TRUE
         db = Database()
@@ -47,13 +46,13 @@ class Usuario:
             self.nombre, self.apellido, self.correo, self.contrasena,
             self.curso, self.id_rol
         )
- 
+
         resultado = db.ejecutar_query(query, params)
         if resultado:
-            self.id_usuario = resultado[0]['id_usuario']  #guarda la informacion dellid del usuario a los parametros consultados (info del usuario)
+            self.id_usuario = resultado[0]['id_usuario']  # guarda el id generado en el objeto
             return True
         return False
-    
+
     @staticmethod
     def buscar_por_id(id_usuario):
         db = Database()
@@ -63,7 +62,7 @@ class Usuario:
         """
         resultado = db.ejecutar_query(query, (id_usuario,))
         return resultado[0] if resultado else None
-    
+
     @staticmethod
     def buscar_por_correo(correo):
         db = Database()
@@ -76,9 +75,9 @@ class Usuario:
         INNER JOIN roles r ON u.id_rol = r.id_rol
         WHERE u.correo = %s
         """
- 
+
         resultado = db.ejecutar_query(query, (correo,))
- 
+
         if resultado and len(resultado) > 0:
             data = resultado[0]
             usuario = Usuario(
@@ -97,6 +96,7 @@ class Usuario:
             usuario.rol_nombre = data['rol_nombre']
             return usuario
         return None
+
     @staticmethod
     def listar_cursos(id_institucion):
         """Cursos reales de los estudiantes de la institución (para validar y armar listas)."""
@@ -109,7 +109,7 @@ class Usuario:
         """
         resultado = db.ejecutar_query(query, (id_institucion,)) or []
         return [fila['curso'] for fila in resultado]
- 
+
     @staticmethod
     def _condiciones_listado(id_institucion, roles, rol=None, curso=None,
                              activo=None, q=None):
@@ -185,14 +185,14 @@ class Usuario:
         """
         resultado = db.ejecutar_query(query, (id_usuario,))
         return resultado[0] if resultado else None
- 
+
     @staticmethod
     def usuario_existente(correo):
         db = Database()
         query = "SELECT COUNT(*) as count FROM usuarios WHERE correo = %s"
         resultado = db.ejecutar_query(query, (correo,))
         return resultado[0]['count'] > 0 if resultado else False
- 
+
     @staticmethod
     def documento_existente(documento):
         db = Database()
@@ -222,6 +222,43 @@ class Usuario:
         query = "SELECT activo FROM usuarios WHERE id_usuario = %s"
         resultado = db.ejecutar_query(query, (id_usuario,))
         return resultado[0]['activo'] if resultado else None
+
+    # --- Sesión única (el último login gana) ---
+
+    @staticmethod
+    def obtener_estado_sesion(id_usuario):
+        """
+        {'activo', 'sesion_id'} del usuario en una sola consulta; None si no existe.
+        Lo usa el middleware en cada petición.
+        """
+        db = Database()
+        query = "SELECT activo, sesion_id FROM usuarios WHERE id_usuario = %s"
+        resultado = db.ejecutar_query(query, (id_usuario,))
+        return resultado[0] if resultado else None
+
+    @staticmethod
+    def iniciar_sesion(id_usuario):
+        """
+        Genera una sesión nueva y reemplaza la anterior, si había (el último gana).
+        Devuelve el sesion_id nuevo como texto, o None si falla.
+        """
+        db = Database()
+        query = """
+        UPDATE usuarios SET sesion_id = gen_random_uuid()
+        WHERE id_usuario = %s
+        RETURNING sesion_id
+        """
+        resultado = db.ejecutar_query(query, (id_usuario,))
+        return str(resultado[0]['sesion_id']) if resultado else None
+
+    @staticmethod
+    def cerrar_sesion(id_usuario):
+        """Deja al usuario sin sesión vigente: cualquier token suyo deja de servir."""
+        db = Database()
+        query = "UPDATE usuarios SET sesion_id = NULL WHERE id_usuario = %s RETURNING id_usuario"
+        return bool(db.ejecutar_query(query, (id_usuario,)))
+
+    # --- Perfil ---
 
     @staticmethod
     def obtener_perfil(id_usuario):
@@ -274,7 +311,9 @@ class Usuario:
         """
         resultado = db.ejecutar_query(query, (contrasena_hasheada, id_usuario))
         return bool(resultado)
-    
+
+    # --- Gestión de usuarios ---
+
     @staticmethod
     def documento_en_uso_por_otro(documento, id_usuario):
         """True si otro usuario (distinto al indicado) ya tiene ese documento."""
@@ -362,7 +401,7 @@ class Usuario:
             if cursor:
                 cursor.close()
             conexion.close()
-    
+
     @staticmethod
     def contar_historial(id_usuario):
         """Candidaturas (en cualquier estado) y participaciones en votaciones del usuario."""
@@ -431,7 +470,9 @@ class Usuario:
             if cursor:
                 cursor.close()
             conexion.close()
-    
+
+    # --- Carga masiva ---
+
     @staticmethod
     def listar_tipos_documento():
         db = Database()

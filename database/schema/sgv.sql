@@ -137,3 +137,5 @@ CREATE TABLE registros_votacion(
     FOREIGN KEY (id_eleccion) REFERENCES elecciones(id_eleccion),
     CONSTRAINT uq_registro_usuario_eleccion UNIQUE (id_usuario, id_eleccion)
 );
+
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS sesion_id UUID;
